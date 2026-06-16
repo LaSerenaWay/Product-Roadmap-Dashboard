@@ -1,0 +1,73 @@
+---
+description: Jira data model conventions for the roadmap — field names, status values, structure
+alwaysApply: true
+---
+
+# Jira Data Model
+
+This project will eventually pull live data from Jira. All mock data must mirror the real Jira structure exactly so the switch is a drop-in replacement.
+
+## Hierarchy
+
+```
+Project
+  └── Epic        (e.g. CPF-1)
+        └── Story  (e.g. CPF-14)
+              └── Sub-task (optional)
+```
+
+## Epic fields
+
+```javascript
+{
+  key:        'CPF-1',          // Jira issue key
+  title:      'Epic title',     // summary field
+  team:       'Platform',       // custom field: team
+  status:     'in-progress',    // mapped from Jira status category
+  priority:   'high',           // Jira priority
+  start:      '2026-04-01',     // customfield_10015 (start date)
+  end:        '2026-07-31',     // duedate
+  progress:   45,               // % complete (computed or custom field)
+  quarter:    'Q2 2026',        // derived from dates
+  labels:     ['backend','api'],
+  assignee:   'Jane D.',
+  stories:    [ /* Story[] */ ]
+}
+```
+
+## Story fields
+
+```javascript
+{
+  key:        'CPF-14',
+  title:      'Story title',
+  status:     'in-progress',
+  priority:   'medium',
+  points:     5,                // story_points
+  assignee:   'John S.',
+  sprint:     'Sprint 12',
+  epicKey:    'CPF-1'
+}
+```
+
+## Status mapping (Jira → internal)
+
+| Jira status category | Internal value |
+|----------------------|----------------|
+| To Do                | `planned`      |
+| In Progress          | `in-progress`  |
+| In Review / PR       | `in-review`    |
+| Done                 | `done`         |
+| Blocked              | `blocked`      |
+
+## Teams (use these labels consistently)
+
+`Frontend` · `Backend` · `Mobile` · `Data` · `Platform` · `Design` · `QA`
+
+## When Jira integration is added
+
+Replace the inline `EPICS` / `STORIES` arrays with a fetch against:
+```
+GET /rest/api/3/search?jql=project=CPF+AND+issuetype=Epic&fields=summary,status,priority,assignee,customfield_10015,duedate,labels
+```
+Map response fields using the table above. No other code changes needed.

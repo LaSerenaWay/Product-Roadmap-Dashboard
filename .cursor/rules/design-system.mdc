@@ -1,0 +1,82 @@
+---
+description: Visual design system for the Product Roadmap Dashboard (derived from FIFA WC 2026 Calendar aesthetic)
+alwaysApply: true
+---
+
+# Design System — Product Roadmap Dashboard
+
+This project uses a dark, editorial visual language. Every file must follow these rules exactly.
+
+## Color Tokens
+
+```css
+--bg-dark:    #0d100a   /* page background */
+--bg-panel:   #141810   /* side panels, cards */
+--bg-surface: #1a1e14   /* elevated surfaces */
+--gold:       #c9a84c   /* primary accent — headings, borders, highlights */
+--gold-bright:#e8c34a   /* hover / active accent */
+--text-light: #e8e0c8   /* primary text */
+--text-muted: #8a8060   /* secondary / label text */
+--text-dark:  #2a2a1a   /* text on light backgrounds */
+--inner-bg:   #f0e8d0   /* card inner surfaces (light mode cards) */
+--stroke:     rgba(201,168,76,0.18)  /* borders */
+```
+
+Status colors (use these exactly — no others):
+```
+planned:     #6c5ce7   (purple)
+in-progress: #3498db   (blue)
+in-review:   #f39c12   (amber)
+done:        #27ae60   (green)
+blocked:     #e74c3c   (red)
+```
+
+Priority colors:
+```
+critical: #e74c3c
+high:     #e67e22
+medium:   #f39c12
+low:      #95a5a6
+```
+
+## Typography
+
+Load from Google Fonts:
+```
+Oswald: 300, 400, 500, 600, 700        → headings, labels, tabs
+Barlow Condensed: 400, 500, 600, 700   → body, table cells, cards
+Roboto Mono: 400, 700                  → numbers, keys, dates
+```
+
+Rules:
+- Page titles: Oswald 700, letter-spacing 4-6px, uppercase, gold
+- Section headings: Oswald 600, letter-spacing 3px, uppercase
+- Body / card content: Barlow Condensed
+- Jira keys, dates, metrics: Roboto Mono
+- Never use system fonts for primary UI
+
+## Layout
+
+- Background: `radial-gradient(ellipse 80% 80% at 50% 50%, #1a1e14 0%, #0d100a 100%)`
+- Panels: dark surface `#141810`, border `1px solid var(--stroke)`, `backdrop-filter: blur(10px)`
+- Cards: `background: rgba(250,245,232,0.94)` (light cream on dark bg), `color: #2a2a1a`
+- No `box-shadow` — use borders and opacity for depth
+- No gradients on UI elements (only the page bg gradient is allowed)
+- Border-radius: 4px for pills/tags, 6px for cards, 3px for buttons
+
+## Components
+
+**Filter tabs** — pill row, active tab: `background: var(--gold); color: var(--bg-dark)`
+
+**Status badge** — uppercase, letter-spacing 1.5px, 10-12px font, rounded 3px, solid bg from status color
+
+**Priority dot** — 8px circle, color from priority palette, inline before label
+
+**Overlay** — fixed fullscreen `rgba(0,0,0,0.7)` backdrop, centered card max-width 800px, close ×
+
+## Forbidden patterns
+- No `box-shadow`
+- No emoji as decoration
+- No `linear-gradient` or `radial-gradient` on UI elements
+- No hardcoded system colors (`black`, `white`, `gray`) — use tokens
+- No font-size above 28px for body content

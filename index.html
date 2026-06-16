@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Roadmap — Customer Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-dark:    #0d100a;
+  --bg-panel:   #141810;
+  --bg-surface: #1a1e14;
+  --gold:       #c9a84c;
+  --gold-bright:#e8c34a;
+  --text-light: #e8e0c8;
+  --text-muted: #8a8060;
+  --text-dark:  #2a2a1a;
+  --inner-bg:   #f0e8d0;
+  --stroke:     rgba(201,168,76,0.18);
+  --s-planned:    #6c5ce7;
+  --s-progress:   #3498db;
+  --s-review:     #f39c12;
+  --s-done:       #27ae60;
+  --s-blocked:    #e74c3c;
+  --p-critical:   #e74c3c;
+  --p-high:       #e67e22;
+  --p-medium:     #f39c12;
+  --p-low:        #95a5a6;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:100%; height:100%; overflow:hidden; }
+body {
+  background: radial-gradient(ellipse 80% 80% at 50% 50%, #1a1e14 0%, #0d100a 100%);
+  font-family: 'Barlow Condensed', sans-serif;
+  color: var(--text-light);
+}
+
+/* ── LAYOUT ── */
+#app { display:flex; flex-direction:column; height:100vh; overflow:hidden; }
+
+#topbar {
+  display:flex; align-items:center; gap:16px;
+  padding:10px 24px;
+  background: rgba(10,12,8,0.92);
+  border-bottom: 1px solid var(--stroke);
+  flex-shrink:0;
+  backdrop-filter: blur(12px);
+  z-index:20;
+}
+#topbar h1 {
+  font-family:'Oswald',sans-serif; font-weight:700;
+  font-size:clamp(14px,1.4vw,20px); letter-spacing:5px;
+  color:var(--gold); text-transform:uppercase; white-space:nowrap;
+}
+#topbar .project-key {
+  font-family:'Roboto Mono',monospace; font-size:11px;
+  color:var(--text-muted); letter-spacing:1px;
+  background: rgba(201,168,76,0.08);
+  border:1px solid var(--stroke); border-radius:3px;
+  padding:2px 8px;
+}
+.spacer { flex:1; }
+
+/* view tabs */
+#view-tabs { display:flex; gap:2px; background:rgba(0,0,0,0.4); border-radius:4px; padding:2px; border:1px solid var(--stroke); }
+.view-tab {
+  font-family:'Oswald',sans-serif; font-size:clamp(9px,0.85vw,12px);
+  font-weight:500; letter-spacing:2px; padding:5px 14px;
+  background:transparent; color:var(--text-muted);
+  border:none; border-radius:3px; cursor:pointer; transition:all 0.2s;
+  text-transform:uppercase;
+}
+.view-tab:hover { color:var(--text-light); background:rgba(255,255,255,0.05); }
+.view-tab.active { color:var(--bg-dark); background:var(--gold); }
+
+/* stats strip */
+#stats-strip {
+  display:flex; gap:1px;
+  background: rgba(10,12,8,0.7);
+  border-bottom:1px solid var(--stroke);
+  flex-shrink:0;
+}
+.stat-cell {
+  flex:1; display:flex; align-items:center; gap:10px;
+  padding:8px 20px;
+  border-right:1px solid var(--stroke);
+}
+.stat-cell:last-child { border-right:none; }
+.stat-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.stat-val {
+  font-family:'Roboto Mono',monospace; font-weight:700;
+  font-size:clamp(16px,1.6vw,22px); color:var(--text-light);
+}
+.stat-lbl {
+  font-family:'Oswald',sans-serif; font-size:clamp(9px,0.75vw,11px);
+  letter-spacing:2px; color:var(--text-muted); text-transform:uppercase;
+}
+
+/* ── BODY ── */
+#body { display:flex; flex:1; overflow:hidden; }
+
+/* sidebar */
+#sidebar {
+  width:220px; flex-shrink:0;
+  background:var(--bg-panel);
+  border-right:1px solid var(--stroke);
+  display:flex; flex-direction:column;
+  overflow-y:auto; overflow-x:hidden;
+  scrollbar-width:thin; scrollbar-color:rgba(201,168,76,0.2) transparent;
+}
+.sidebar-section { padding:12px 16px 6px; }
+.sidebar-heading {
+  font-family:'Oswald',sans-serif; font-size:clamp(8px,0.7vw,10px);
+  letter-spacing:3px; color:var(--gold); text-transform:uppercase;
+  opacity:0.7; margin-bottom:8px;
+}
+.filter-item {
+  display:flex; align-items:center; gap:8px;
+  padding:5px 8px; border-radius:3px; cursor:pointer;
+  transition:background 0.15s; font-size:clamp(11px,0.9vw,13px);
+  color:var(--text-muted);
+}
+.filter-item:hover { background:rgba(255,255,255,0.05); color:var(--text-light); }
+.filter-item.active { background:rgba(201,168,76,0.1); color:var(--text-light); }
+.filter-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.filter-count {
+  margin-left:auto; font-family:'Roboto Mono',monospace;
+  font-size:10px; color:var(--text-muted);
+}
+#sidebar hr { border:none; border-top:1px solid var(--stroke); margin:8px 16px; }
+
+/* main content */
+#main-content { flex:1; overflow:hidden; display:flex; flex-direction:column; }
+
+/* ── TIMELINE VIEW ── */
+#timeline-view { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+
+#timeline-header {
+  display:flex; flex-shrink:0;
+  background:rgba(10,12,8,0.85);
+  border-bottom:1px solid var(--stroke);
+}
+.tl-label-col {
+  width:220px; flex-shrink:0;
+  padding:10px 16px;
+  font-family:'Oswald',sans-serif; font-size:clamp(9px,0.72vw,11px);
+  letter-spacing:2px; color:var(--text-muted); text-transform:uppercase;
+  border-right:1px solid var(--stroke);
+}
+#timeline-months {
+  flex:1; display:flex; overflow:hidden;
+  border-left:none;
+}
+.tl-month {
+  flex:1; text-align:center;
+  padding:10px 4px;
+  font-family:'Oswald',sans-serif; font-size:clamp(9px,0.75vw,11px);
+  font-weight:500; letter-spacing:2px; color:var(--text-muted);
+  text-transform:uppercase; border-right:1px solid rgba(255,255,255,0.04);
+}
+.tl-month.current { color:var(--gold); }
+
+#timeline-rows { flex:1; overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(201,168,76,0.2) transparent; }
+
+.tl-row {
+  display:flex; align-items:center; min-height:52px;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  cursor:pointer; transition:background 0.15s;
+}
+.tl-row:hover { background:rgba(255,255,255,0.025); }
+.tl-row-label {
+  width:220px; flex-shrink:0;
+  padding:8px 16px;
+  border-right:1px solid var(--stroke);
+  display:flex; flex-direction:column; gap:3px;
+}
+.tl-epic-key {
+  font-family:'Roboto Mono',monospace; font-size:clamp(9px,0.72vw,11px);
+  color:var(--text-muted); letter-spacing:0.5px;
+}
+.tl-epic-title {
+  font-family:'Barlow Condensed',sans-serif; font-size:clamp(11px,0.95vw,14px);
+  font-weight:600; color:var(--text-light); line-height:1.2;
+}
+.tl-epic-meta {
+  font-size:clamp(9px,0.72vw,11px); color:var(--text-muted); letter-spacing:0.5px;
+}
+.tl-bar-area { flex:1; position:relative; height:52px; }
+.tl-month-grid {
+  position:absolute; inset:0; display:flex; pointer-events:none;
+}
+.tl-month-grid-col {
+  flex:1; border-right:1px solid rgba(255,255,255,0.03);
+}
+.tl-month-grid-col.current-month { background:rgba(201,168,76,0.03); }
+.tl-bar {
+  position:absolute; top:50%; transform:translateY(-50%);
+  height:22px; border-radius:3px;
+  display:flex; align-items:center; overflow:hidden;
+  min-width:4px;
+}
+.tl-bar-fill {
+  height:100%; border-radius:3px 0 0 3px;
+  opacity:0.5;
+}
+.tl-bar-label {
+  position:absolute; left:8px; right:4px;
+  font-family:'Oswald',sans-serif; font-size:clamp(9px,0.72vw,11px);
+  font-weight:600; letter-spacing:1px; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis;
+  color:#fff; text-shadow:0 1px 2px rgba(0,0,0,0.5);
+}
+.tl-bar .progress-pct {
+  position:absolute; right:6px;
+  font-family:'Roboto Mono',monospace; font-size:10px;
+  color:rgba(255,255,255,0.7);
+}
+/* today line */
+.today-line {
+  position:absolute; top:0; bottom:0;
+  width:2px; background:var(--gold); opacity:0.6;
+  pointer-events:none; z-index:5;
+}
+.today-label {
+  position:absolute; top:2px;
+  font-family:'Oswald',sans-serif; font-size:9px;
+  color:var(--gold); letter-spacing:1px;
+  transform:translateX(-50%);
+}
+
+/* milestone diamonds */
+.tl-milestone {
+  position:absolute; top:50%; transform:translate(-50%,-50%) rotate(45deg);
+  width:10px; height:10px;
+  background:var(--gold); z-index:4;
+}
+
+/* ── BOARD VIEW ── */
+#board-view {
+  flex:1; display:none; padding:16px 20px; overflow:hidden;
+}
+#board-columns { display:flex; gap:12px; height:100%; overflow-x:auto; }
+.board-col {
+  width:240px; flex-shrink:0;
+  display:flex; flex-direction:column; gap:8px;
+  max-height:100%;
+}
+.board-col-header {
+  display:flex; align-items:center; gap:8px;
+  padding:8px 12px;
+  background:rgba(10,12,8,0.7); border:1px solid var(--stroke);
+  border-radius:4px; flex-shrink:0;
+}
+.board-col-title {
+  font-family:'Oswald',sans-serif; font-size:clamp(10px,0.85vw,13px);
+  letter-spacing:2px; text-transform:uppercase; font-weight:600;
+}
+.board-col-count {
+  margin-left:auto; font-family:'Roboto Mono',monospace;
+  font-size:11px; color:var(--text-muted);
+  background:rgba(255,255,255,0.06); border-radius:10px; padding:1px 7px;
+}
+.board-cards { flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:6px; scrollbar-width:thin; scrollbar-color:rgba(201,168,76,0.15) transparent; }
+.board-card {
+  background:rgba(250,245,232,0.94); border-radius:4px;
+  padding:10px 12px; cursor:pointer; transition:all 0.15s;
+  border-left:3px solid transparent;
+}
+.board-card:hover { background:#faf5e8; transform:translateY(-1px); }
+.board-card-key {
+  font-family:'Roboto Mono',monospace; font-size:10px;
+  color:var(--text-muted); margin-bottom:4px;
+}
+.board-card-title {
+  font-family:'Barlow Condensed',sans-serif; font-size:clamp(11px,0.95vw,14px);
+  font-weight:600; color:var(--text-dark); line-height:1.3; margin-bottom:6px;
+}
+.board-card-footer { display:flex; align-items:center; gap:6px; }
+.board-card-team {
+  font-family:'Oswald',sans-serif; font-size:9px; letter-spacing:1.5px;
+  text-transform:uppercase; color:#666; background:rgba(0,0,0,0.06);
+  padding:1px 5px; border-radius:2px;
+}
+.board-card-pts {
+  margin-left:auto; font-family:'Roboto Mono',monospace;
+  font-size:10px; color:#888;
+}
+
+/* ── LIST VIEW ── */
+#list-view { flex:1; display:none; overflow:auto; padding:16px 20px; scrollbar-width:thin; scrollbar-color:rgba(201,168,76,0.2) transparent; }
+#list-table { width:100%; border-collapse:collapse; }
+#list-table thead tr { background:rgba(10,12,8,0.85); position:sticky; top:0; z-index:5; }
+#list-table th {
+  padding:9px 12px; text-align:left;
+  font-family:'Oswald',sans-serif; font-size:clamp(9px,0.72vw,11px);
+  letter-spacing:2px; text-transform:uppercase; color:var(--gold);
+  border-bottom:1px solid var(--stroke); white-space:nowrap;
+  font-weight:600; opacity:0.85;
+}
+#list-table tbody tr {
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  cursor:pointer; transition:background 0.12s;
+}
+#list-table tbody tr:hover { background:rgba(255,255,255,0.03); }
+#list-table td {
+  padding:9px 12px;
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:clamp(11px,0.9vw,14px); color:var(--text-light);
+  white-space:nowrap;
+}
+#list-table td.td-key { font-family:'Roboto Mono',monospace; font-size:11px; color:var(--text-muted); }
+#list-table td.td-title { white-space:normal; max-width:320px; font-weight:600; }
+#list-table td.td-progress { font-family:'Roboto Mono',monospace; font-size:12px; }
+
+/* ── STATUS & PRIORITY BADGES ── */
+.status-badge {
+  display:inline-block; font-family:'Oswald',sans-serif;
+  font-size:clamp(8px,0.65vw,10px); font-weight:600;
+  letter-spacing:1.5px; text-transform:uppercase;
+  padding:2px 7px; border-radius:3px; color:#fff; white-space:nowrap;
+}
+.priority-badge {
+  display:inline-flex; align-items:center; gap:4px;
+  font-family:'Oswald',sans-serif; font-size:clamp(8px,0.65vw,10px);
+  letter-spacing:1px; text-transform:uppercase; color:var(--text-muted);
+}
+.priority-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; }
+.progress-bar-wrap {
+  display:flex; align-items:center; gap:6px; min-width:80px;
+}
+.progress-bar-track {
+  flex:1; height:4px; background:rgba(255,255,255,0.08); border-radius:2px; overflow:hidden;
+}
+.progress-bar-fill { height:100%; border-radius:2px; }
+
+/* ── OVERLAY ── */
+#overlay {
+  position:fixed; inset:0; z-index:100;
+  background:rgba(0,0,0,0.72); display:none;
+  align-items:center; justify-content:center;
+  backdrop-filter:blur(4px);
+}
+#overlay.visible { display:flex; }
+#overlay-card {
+  background:var(--bg-panel); border:1px solid var(--stroke);
+  border-radius:6px; width:min(820px,92vw); max-height:85vh;
+  display:flex; flex-direction:column; overflow:hidden;
+}
+#overlay-header {
+  display:flex; align-items:flex-start; gap:12px;
+  padding:18px 20px 14px;
+  border-bottom:1px solid var(--stroke);
+  background:rgba(10,12,8,0.6); flex-shrink:0;
+}
+#overlay-close {
+  margin-left:auto; background:none; border:none;
+  color:var(--text-muted); font-size:22px; cursor:pointer;
+  line-height:1; padding:0 4px; transition:color 0.15s; flex-shrink:0;
+}
+#overlay-close:hover { color:var(--text-light); }
+#overlay-body { flex:1; overflow-y:auto; padding:20px; scrollbar-width:thin; scrollbar-color:rgba(201,168,76,0.2) transparent; }
+
+.overlay-epic-key { font-family:'Roboto Mono',monospace; font-size:12px; color:var(--text-muted); margin-bottom:4px; }
+.overlay-epic-title {
+  font-family:'Oswald',sans-serif; font-size:clamp(18px,1.8vw,26px);
+  font-weight:700; color:var(--gold); letter-spacing:2px; margin-bottom:8px;
+}
+.overlay-meta-row { display:flex; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+.overlay-meta-item { display:flex; flex-direction:column; gap:2px; }
+.overlay-meta-label { font-family:'Oswald',sans-serif; font-size:9px; letter-spacing:2px; text-transform:uppercase; color:var(--text-muted); }
+.overlay-meta-val { font-family:'Barlow Condensed',sans-serif; font-size:14px; font-weight:600; color:var(--text-light); }
+
+.stories-heading {
+  font-family:'Oswald',sans-serif; font-size:clamp(11px,0.9vw,13px);
+  letter-spacing:3px; text-transform:uppercase; color:var(--gold);
+  opacity:0.8; margin-bottom:10px; margin-top:16px;
+}
+.story-row {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 12px; border-radius:4px;
+  background:rgba(250,245,232,0.06); margin-bottom:4px;
+  border-left:3px solid transparent; cursor:default;
+  transition:background 0.12s;
+}
+.story-row:hover { background:rgba(250,245,232,0.1); }
+.story-key { font-family:'Roboto Mono',monospace; font-size:10px; color:var(--text-muted); min-width:72px; }
+.story-title { flex:1; font-size:13px; font-weight:500; color:var(--text-light); }
+.story-assignee { font-size:11px; color:var(--text-muted); min-width:80px; text-align:right; }
+.story-pts {
+  font-family:'Roboto Mono',monospace; font-size:11px;
+  color:var(--text-muted); background:rgba(255,255,255,0.07);
+  border-radius:10px; padding:1px 8px; min-width:28px; text-align:center;
+}
+
+/* ── SCROLLBARS ── */
+::-webkit-scrollbar { width:4px; height:4px; }
+::-webkit-scrollbar-thumb { background:rgba(201,168,76,0.25); border-radius:4px; }
+::-webkit-scrollbar-track { background:transparent; }
+
+/* ── EMPTY / LOADING ── */
+.empty-msg {
+  padding:40px; text-align:center; color:var(--text-muted);
+  font-family:'Oswald',sans-serif; letter-spacing:2px; text-transform:uppercase;
+  font-size:13px;
+}
+
+/* animations */
+@keyframes fadeIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+.tl-row { animation:fadeIn 0.3s ease both; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <h1>Product Roadmap</h1>
+    <span class="project-key">CPF</span>
+    <span style="font-family:'Barlow Condensed',sans-serif;font-size:12px;color:var(--text-muted);letter-spacing:1px">Customer Platform</span>
+    <div class="spacer"></div>
+    <div id="view-tabs">
+      <button class="view-tab active" onclick="setView('timeline')">Timeline</button>
+      <button class="view-tab" onclick="setView('board')">Board</button>
+      <button class="view-tab" onclick="setView('list')">List</button>
+    </div>
+  </div>
+
+  <!-- STATS STRIP -->
+  <div id="stats-strip"></div>
+
+  <!-- BODY -->
+  <div id="body">
+
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+      <div class="sidebar-section">
+        <div class="sidebar-heading">Team</div>
+        <div id="team-filters"></div>
+      </div>
+      <hr>
+      <div class="sidebar-section">
+        <div class="sidebar-heading">Status</div>
+        <div id="status-filters"></div>
+      </div>
+      <hr>
+      <div class="sidebar-section">
+        <div class="sidebar-heading">Priority</div>
+        <div id="priority-filters"></div>
+      </div>
+      <hr>
+      <div class="sidebar-section">
+        <div class="sidebar-heading">Quarter</div>
+        <div id="quarter-filters"></div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div id="main-content">
+
+      <!-- TIMELINE -->
+      <div id="timeline-view">
+        <div id="timeline-header">
+          <div class="tl-label-col">EPIC</div>
+          <div id="timeline-months"></div>
+        </div>
+        <div id="timeline-rows"></div>
+      </div>
+
+      <!-- BOARD -->
+      <div id="board-view">
+        <div id="board-columns"></div>
+      </div>
+
+      <!-- LIST -->
+      <div id="list-view">
+        <table id="list-table">
+          <thead>
+            <tr>
+              <th>Key</th><th>Epic</th><th>Team</th><th>Status</th>
+              <th>Priority</th><th>Progress</th><th>Start</th><th>End</th><th>Stories</th>
+            </tr>
+          </thead>
+          <tbody id="list-body"></tbody>
+        </table>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- OVERLAY -->
+  <div id="overlay">
+    <div id="overlay-card">
+      <div id="overlay-header">
+        <div>
+          <div class="overlay-epic-key" id="ov-key"></div>
+          <div class="overlay-epic-title" id="ov-title"></div>
+          <div class="overlay-meta-row" id="ov-meta"></div>
+        </div>
+        <button id="overlay-close" onclick="closeOverlay()">&times;</button>
+      </div>
+      <div id="overlay-body"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+'use strict';
+
+/* ════════════════════════════════════════════════════════
+   MOCK JIRA DATA
+   Replace EPICS array with a Jira REST API fetch later.
+   Field names mirror Jira's data model exactly.
+   ════════════════════════════════════════════════════════ */
+
+const TEAMS    = ['Frontend','Backend','Mobile','Data','Platform','Design','QA'];
+const STATUSES = [
+  { id:'planned',     label:'Planned',     color:'#6c5ce7' },
+  { id:'in-progress', label:'In Progress', color:'#3498db' },
+  { id:'in-review',   label:'In Review',   color:'#f39c12' },
+  { id:'done',        label:'Done',        color:'#27ae60' },
+  { id:'blocked',     label:'Blocked',     color:'#e74c3c' },
+];
+const PRIORITIES = [
+  { id:'critical', label:'Critical', color:'#e74c3c' },
+  { id:'high',     label:'High',     color:'#e67e22' },
+  { id:'medium',   label:'Medium',   color:'#f39c12' },
+  { id:'low',      label:'Low',      color:'#95a5a6' },
+];
+
+const EPICS = [
+  {
+    key:'CPF-1', title:'Authentication & Identity',
+    team:'Platform', status:'done', priority:'critical',
+    start:'2026-02-01', end:'2026-05-15', progress:100,
+    assignee:'Sarah K.', quarter:'Q1–Q2 2026',
+    stories:[
+      { key:'CPF-2',  title:'SSO integration with Okta',              status:'done',        priority:'critical', points:8,  assignee:'Sarah K.',  sprint:'Sprint 8'  },
+      { key:'CPF-3',  title:'MFA enforcement for admin accounts',     status:'done',        priority:'high',     points:5,  assignee:'Tom R.',    sprint:'Sprint 8'  },
+      { key:'CPF-4',  title:'Session token refresh mechanism',        status:'done',        priority:'high',     points:3,  assignee:'Sarah K.',  sprint:'Sprint 9'  },
+      { key:'CPF-5',  title:'Audit log for auth events',              status:'done',        priority:'medium',   points:5,  assignee:'Mike L.',   sprint:'Sprint 9'  },
+      { key:'CPF-6',  title:'Password policy enforcement',            status:'done',        priority:'medium',   points:2,  assignee:'Tom R.',    sprint:'Sprint 10' },
+    ]
+  },
+  {
+    key:'CPF-12', title:'Real-Time Notifications',
+    team:'Backend', status:'in-progress', priority:'high',
+    start:'2026-04-01', end:'2026-08-31', progress:48,
+    assignee:'James M.', quarter:'Q2–Q3 2026',
+    stories:[
+      { key:'CPF-13', title:'WebSocket server infrastructure',         status:'done',        priority:'critical', points:13, assignee:'James M.',  sprint:'Sprint 10' },
+      { key:'CPF-14', title:'Push notification service (FCM/APNs)',    status:'done',        priority:'high',     points:8,  assignee:'Ana P.',    sprint:'Sprint 11' },
+      { key:'CPF-15', title:'Notification preference centre UI',       status:'in-progress', priority:'high',     points:5,  assignee:'Wei C.',    sprint:'Sprint 12' },
+      { key:'CPF-16', title:'Email digest scheduler',                  status:'in-progress', priority:'medium',   points:5,  assignee:'James M.',  sprint:'Sprint 12' },
+      { key:'CPF-17', title:'In-app notification feed component',      status:'planned',     priority:'medium',   points:8,  assignee:'Ana P.',    sprint:'Sprint 13' },
+      { key:'CPF-18', title:'Read/unread state sync across devices',   status:'planned',     priority:'low',      points:3,  assignee:'Wei C.',    sprint:'Sprint 14' },
+    ]
+  },
+  {
+    key:'CPF-28', title:'Mobile App Redesign',
+    team:'Mobile', status:'in-progress', priority:'high',
+    start:'2026-03-15', end:'2026-09-30', progress:35,
+    assignee:'Priya N.', quarter:'Q1–Q3 2026',
+    stories:[
+      { key:'CPF-29', title:'New design system tokens (mobile)',        status:'done',        priority:'critical', points:8,  assignee:'Priya N.',  sprint:'Sprint 9'  },
+      { key:'CPF-30', title:'Home screen navigation redesign',          status:'done',        priority:'high',     points:13, assignee:'Ryo T.',    sprint:'Sprint 10' },
+      { key:'CPF-31', title:'Dark mode support',                        status:'in-progress', priority:'high',     points:8,  assignee:'Priya N.',  sprint:'Sprint 12' },
+      { key:'CPF-32', title:'Onboarding flow v2',                       status:'in-progress', priority:'high',     points:8,  assignee:'Ryo T.',    sprint:'Sprint 12' },
+      { key:'CPF-33', title:'Accessibility audit & fixes',              status:'planned',     priority:'medium',   points:5,  assignee:'Priya N.',  sprint:'Sprint 13' },
+      { key:'CPF-34', title:'Performance profiling & optimisation',     status:'planned',     priority:'medium',   points:8,  assignee:'Ryo T.',    sprint:'Sprint 14' },
+      { key:'CPF-35', title:'App Store screenshots & metadata update',  status:'planned',     priority:'low',      points:2,  assignee:'Priya N.',  sprint:'Sprint 15' },
+    ]
+  },
+  {
+    key:'CPF-45', title:'Analytics Dashboard',
+    team:'Data', status:'in-progress', priority:'high',
+    start:'2026-05-15', end:'2026-10-15', progress:22,
+    assignee:'Lucia F.', quarter:'Q2–Q4 2026',
+    stories:[
+      { key:'CPF-46', title:'Data warehouse schema design',             status:'done',        priority:'critical', points:8,  assignee:'Lucia F.',  sprint:'Sprint 11' },
+      { key:'CPF-47', title:'ETL pipeline: events → warehouse',        status:'in-progress', priority:'critical', points:13, assignee:'Omar H.',   sprint:'Sprint 12' },
+      { key:'CPF-48', title:'Core metrics: DAU / MAU / retention',      status:'in-review',   priority:'high',     points:8,  assignee:'Lucia F.',  sprint:'Sprint 12' },
+      { key:'CPF-49', title:'Funnel analysis module',                   status:'planned',     priority:'high',     points:8,  assignee:'Omar H.',   sprint:'Sprint 13' },
+      { key:'CPF-50', title:'Cohort analysis charts',                   status:'planned',     priority:'medium',   points:5,  assignee:'Lucia F.',  sprint:'Sprint 14' },
+      { key:'CPF-51', title:'Export to CSV / PDF',                      status:'planned',     priority:'low',      points:3,  assignee:'Omar H.',   sprint:'Sprint 15' },
+    ]
+  },
+  {
+    key:'CPF-60', title:'API Gateway v2',
+    team:'Platform', status:'planned', priority:'critical',
+    start:'2026-07-01', end:'2026-12-15', progress:0,
+    assignee:'Sarah K.', quarter:'Q3–Q4 2026',
+    stories:[
+      { key:'CPF-61', title:'Rate limiting & throttling engine',        status:'planned',     priority:'critical', points:13, assignee:'Sarah K.',  sprint:'Sprint 15' },
+      { key:'CPF-62', title:'API versioning strategy & routing',        status:'planned',     priority:'critical', points:8,  assignee:'Mike L.',   sprint:'Sprint 15' },
+      { key:'CPF-63', title:'Developer portal (docs + playground)',     status:'planned',     priority:'high',     points:13, assignee:'Tom R.',    sprint:'Sprint 16' },
+      { key:'CPF-64', title:'Auth scopes & OAuth 2.1 migration',       status:'planned',     priority:'high',     points:8,  assignee:'Sarah K.',  sprint:'Sprint 16' },
+      { key:'CPF-65', title:'Observability: tracing & metrics',        status:'planned',     priority:'medium',   points:5,  assignee:'Mike L.',   sprint:'Sprint 17' },
+    ]
+  },
+  {
+    key:'CPF-78', title:'Data Pipeline Refactor',
+    team:'Data', status:'blocked', priority:'medium',
+    start:'2026-05-01', end:'2026-09-30', progress:18,
+    assignee:'Omar H.', quarter:'Q2–Q3 2026',
+    stories:[
+      { key:'CPF-79', title:'Audit existing Airflow DAGs',              status:'done',        priority:'high',     points:5,  assignee:'Omar H.',   sprint:'Sprint 11' },
+      { key:'CPF-80', title:'Migrate batch jobs to streaming (Kafka)',  status:'blocked',     priority:'critical', points:21, assignee:'Lucia F.',  sprint:'Sprint 12' },
+      { key:'CPF-81', title:'Schema registry adoption',                 status:'blocked',     priority:'high',     points:8,  assignee:'Omar H.',   sprint:'Sprint 12' },
+      { key:'CPF-82', title:'Data quality monitoring alerts',           status:'planned',     priority:'medium',   points:5,  assignee:'Lucia F.',  sprint:'Sprint 14' },
+    ]
+  },
+  {
+    key:'CPF-95', title:'Self-Service Customer Portal',
+    team:'Frontend', status:'planned', priority:'medium',
+    start:'2026-09-01', end:'2026-12-31', progress:0,
+    assignee:'Wei C.', quarter:'Q3–Q4 2026',
+    stories:[
+      { key:'CPF-96',  title:'Account settings & profile management',   status:'planned',     priority:'high',     points:5,  assignee:'Wei C.',    sprint:'Sprint 17' },
+      { key:'CPF-97',  title:'Billing & subscription management',       status:'planned',     priority:'high',     points:8,  assignee:'Ana P.',    sprint:'Sprint 17' },
+      { key:'CPF-98',  title:'Support ticket submission & history',     status:'planned',     priority:'medium',   points:5,  assignee:'Wei C.',    sprint:'Sprint 18' },
+      { key:'CPF-99',  title:'Usage reporting & alerts config',         status:'planned',     priority:'medium',   points:5,  assignee:'Ana P.',    sprint:'Sprint 18' },
+      { key:'CPF-100', title:'Bulk user management (CSV import)',       status:'planned',     priority:'low',      points:8,  assignee:'Wei C.',    sprint:'Sprint 19' },
+    ]
+  },
+  {
+    key:'CPF-110', title:'AI-Powered Search',
+    team:'Backend', status:'planned', priority:'low',
+    start:'2026-11-01', end:'2027-02-28', progress:0,
+    assignee:'James M.', quarter:'Q4 2026',
+    stories:[
+      { key:'CPF-111', title:'Vector embedding pipeline',               status:'planned',     priority:'high',     points:13, assignee:'James M.',  sprint:'Sprint 20' },
+      { key:'CPF-112', title:'Semantic search API endpoint',            status:'planned',     priority:'high',     points:8,  assignee:'Ana P.',    sprint:'Sprint 20' },
+      { key:'CPF-113', title:'Search result ranking & personalisation', status:'planned',     priority:'medium',   points:8,  assignee:'James M.',  sprint:'Sprint 21' },
+      { key:'CPF-114', title:'Search analytics & feedback loop',        status:'planned',     priority:'low',      points:5,  assignee:'Ana P.',    sprint:'Sprint 22' },
+    ]
+  },
+];
+
+const MILESTONES = [
+  { date:'2026-05-15', label:'Auth GA', color:'#27ae60' },
+  { date:'2026-07-01', label:'Q3 Start', color:'#c9a84c' },
+  { date:'2026-09-30', label:'Mobile Launch', color:'#3498db' },
+  { date:'2026-10-01', label:'Q4 Start', color:'#c9a84c' },
+  { date:'2026-12-31', label:'Year End', color:'#e74c3c' },
+];
+
+/* ════════════════════════════════════════════════════════
+   STATE
+   ════════════════════════════════════════════════════════ */
+const TIMELINE_START = new Date('2026-02-01');
+const TIMELINE_END   = new Date('2027-01-31');
+const TODAY          = new Date();
+
+let activeView    = 'timeline';
+let activeFilters = { team:null, status:null, priority:null, quarter:null };
+
+/* ════════════════════════════════════════════════════════
+   HELPERS
+   ════════════════════════════════════════════════════════ */
+function statusColor(s) { return (STATUSES.find(x=>x.id===s)||{}).color||'#666'; }
+function priorityColor(p) { return (PRIORITIES.find(x=>x.id===p)||{}).color||'#666'; }
+function statusLabel(s) { return (STATUSES.find(x=>x.id===s)||{}).label||s; }
+function priorityLabel(p) { return (PRIORITIES.find(x=>x.id===p)||{}).label||p; }
+
+function statusBadge(s) {
+  return `<span class="status-badge" style="background:${statusColor(s)}">${statusLabel(s)}</span>`;
+}
+function priorityBadge(p) {
+  return `<span class="priority-badge"><span class="priority-dot" style="background:${priorityColor(p)}"></span>${priorityLabel(p)}</span>`;
+}
+function progressBar(pct, color) {
+  return `<div class="progress-bar-wrap">
+    <div class="progress-bar-track"><div class="progress-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+    <span style="font-family:'Roboto Mono',monospace;font-size:11px;color:var(--text-muted);min-width:32px">${pct}%</span>
+  </div>`;
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const dt = new Date(d+'T12:00:00');
+  return dt.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+}
+
+function totalPts(epic) {
+  return epic.stories.reduce((s,x)=>s+x.points,0);
+}
+
+// Bar position as % within the timeline track
+function barStyle(startStr, endStr) {
+  const total = TIMELINE_END - TIMELINE_START;
+  const s = Math.max(new Date(startStr+'T12:00:00') - TIMELINE_START, 0);
+  const e = Math.min(new Date(endStr+'T12:00:00')   - TIMELINE_START, total);
+  const left  = (s / total * 100).toFixed(2);
+  const width = Math.max(((e - s) / total * 100), 0.3).toFixed(2);
+  return { left: left+'%', width: width+'%' };
+}
+
+function todayPct() {
+  const total = TIMELINE_END - TIMELINE_START;
+  const elapsed = Math.min(Math.max(TODAY - TIMELINE_START, 0), total);
+  return (elapsed / total * 100).toFixed(2);
+}
+
+function filteredEpics() {
+  return EPICS.filter(e => {
+    if (activeFilters.team     && e.team     !== activeFilters.team)     return false;
+    if (activeFilters.status   && e.status   !== activeFilters.status)   return false;
+    if (activeFilters.priority && e.priority !== activeFilters.priority) return false;
+    return true;
+  });
+}
+
+/* ════════════════════════════════════════════════════════
+   STATS STRIP
+   ════════════════════════════════════════════════════════ */
+function renderStats() {
+  const ep = EPICS;
+  const counts = { planned:0, 'in-progress':0, 'in-review':0, done:0, blocked:0 };
+  ep.forEach(e => counts[e.status] = (counts[e.status]||0)+1);
+  const avgProgress = Math.round(ep.reduce((s,e)=>s+e.progress,0)/ep.length);
+
+  const items = [
+    { val: ep.length,               lbl: 'Total Epics',  dot: '#c9a84c' },
+    { val: counts['done'],          lbl: 'Done',         dot: '#27ae60' },
+    { val: counts['in-progress'],   lbl: 'In Progress',  dot: '#3498db' },
+    { val: counts['in-review']||0,  lbl: 'In Review',    dot: '#f39c12' },
+    { val: counts['blocked']||0,    lbl: 'Blocked',      dot: '#e74c3c' },
+    { val: counts['planned']||0,    lbl: 'Planned',      dot: '#6c5ce7' },
+    { val: avgProgress+'%',         lbl: 'Avg Progress', dot: '#c9a84c' },
+  ];
+  document.getElementById('stats-strip').innerHTML = items.map(i=>`
+    <div class="stat-cell">
+      <div class="stat-dot" style="background:${i.dot}"></div>
+      <div>
+        <div class="stat-val">${i.val}</div>
+        <div class="stat-lbl">${i.lbl}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ════════════════════════════════════════════════════════
+   SIDEBAR FILTERS
+   ════════════════════════════════════════════════════════ */
+function renderFilters() {
+  // Teams
+  const teamCounts = {};
+  EPICS.forEach(e => teamCounts[e.team] = (teamCounts[e.team]||0)+1);
+  const TEAM_COLORS = { Frontend:'#e84393', Backend:'#3498db', Mobile:'#f39c12', Data:'#2ecc71', Platform:'#9b59b6', Design:'#1abc9c', QA:'#e67e22' };
+  document.getElementById('team-filters').innerHTML =
+    ['All',...TEAMS.filter(t=>teamCounts[t])].map(t=>`
+      <div class="filter-item${activeFilters.team===(t==='All'?null:t)?' active':''}"
+           onclick="setFilter('team','${t}')">
+        <span class="filter-dot" style="background:${t==='All'?'#666':TEAM_COLORS[t]||'#666'}"></span>
+        ${t}
+        ${t!=='All'?`<span class="filter-count">${teamCounts[t]}</span>`:''}
+      </div>`).join('');
+
+  // Status
+  document.getElementById('status-filters').innerHTML =
+    [{id:null,label:'All',color:'#666'},...STATUSES].map(s=>`
+      <div class="filter-item${activeFilters.status===s.id?' active':''}"
+           onclick="setFilter('status','${s.id}')">
+        <span class="filter-dot" style="background:${s.color}"></span>
+        ${s.label}
+        ${s.id?`<span class="filter-count">${EPICS.filter(e=>e.status===s.id).length}</span>`:''}
+      </div>`).join('');
+
+  // Priority
+  document.getElementById('priority-filters').innerHTML =
+    [{id:null,label:'All',color:'#666'},...PRIORITIES].map(p=>`
+      <div class="filter-item${activeFilters.priority===p.id?' active':''}"
+           onclick="setFilter('priority','${p.id}')">
+        <span class="filter-dot" style="background:${p.color}"></span>
+        ${p.label}
+        ${p.id?`<span class="filter-count">${EPICS.filter(e=>e.priority===p.id).length}</span>`:''}
+      </div>`).join('');
+}
+
+function setFilter(type, val) {
+  activeFilters[type] = (val === 'null' || val === 'All') ? null : val;
+  renderFilters();
+  renderCurrentView();
+}
+
+/* ════════════════════════════════════════════════════════
+   TIMELINE VIEW
+   ════════════════════════════════════════════════════════ */
+function renderTimeline() {
+  // Build month list
+  const months = [];
+  const d = new Date(TIMELINE_START);
+  while (d <= TIMELINE_END) {
+    months.push({ year:d.getFullYear(), month:d.getMonth() });
+    d.setMonth(d.getMonth()+1);
+  }
+
+  document.getElementById('timeline-months').innerHTML = months.map(m=>{
+    const isCurrent = m.year===TODAY.getFullYear() && m.month===TODAY.getMonth();
+    const label = new Date(m.year,m.month,1).toLocaleDateString('en-US',{month:'short'}).toUpperCase();
+    return `<div class="tl-month${isCurrent?' current':''}">${label}<br>
+      <span style="font-family:'Roboto Mono',monospace;font-size:9px;opacity:0.5">'${String(m.year).slice(2)}</span>
+    </div>`;
+  }).join('');
+
+  const epics = filteredEpics();
+  const rowsEl = document.getElementById('timeline-rows');
+
+  const todayLeft = todayPct();
+
+  rowsEl.innerHTML = epics.map((epic,i)=>{
+    const bs = barStyle(epic.start, epic.end);
+    const sc = statusColor(epic.status);
+    // Month grid background
+    const gridCols = months.map(m=>{
+      const isCurrent = m.year===TODAY.getFullYear() && m.month===TODAY.getMonth();
+      return `<div class="tl-month-grid-col${isCurrent?' current-month':''}"></div>`;
+    }).join('');
+    // Milestone markers for this bar area
+    const mMarkers = MILESTONES.map(ml=>{
+      const pct = barStyle(ml.date, ml.date);
+      return `<div class="tl-milestone" style="left:${pct.left}" title="${ml.label} — ${fmtDate(ml.date)}"></div>`;
+    }).join('');
+
+    return `<div class="tl-row" style="animation-delay:${i*0.04}s" onclick="openOverlay('${epic.key}')">
+      <div class="tl-row-label">
+        <span class="tl-epic-key">${epic.key}</span>
+        <span class="tl-epic-title">${epic.title}</span>
+        <span class="tl-epic-meta">${epic.team} · ${epic.stories.length} stories</span>
+      </div>
+      <div class="tl-bar-area">
+        <div class="tl-month-grid">${gridCols}</div>
+        <div class="today-line" style="left:${todayLeft}%">
+          ${i===0?`<div class="today-label" style="top:2px">TODAY</div>`:''}
+        </div>
+        ${mMarkers}
+        <div class="tl-bar" style="left:${bs.left};width:${bs.width};background:${sc}">
+          <div class="tl-bar-fill" style="width:${epic.progress}%;background:rgba(0,0,0,0.25)"></div>
+          <span class="tl-bar-label">${epic.title}</span>
+          <span class="progress-pct">${epic.progress}%</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('') || `<div class="empty-msg">No epics match the current filters</div>`;
+}
+
+/* ════════════════════════════════════════════════════════
+   BOARD VIEW
+   ════════════════════════════════════════════════════════ */
+function renderBoard() {
+  const epics = filteredEpics();
+  const cols = {};
+  STATUSES.forEach(s => { cols[s.id] = []; });
+  epics.forEach(e => { if(cols[e.status]) cols[e.status].push(e); });
+
+  document.getElementById('board-columns').innerHTML = STATUSES.map(s=>`
+    <div class="board-col">
+      <div class="board-col-header">
+        <div class="status-badge" style="background:${s.color}">${s.label}</div>
+        <div class="board-col-count">${cols[s.id].length}</div>
+      </div>
+      <div class="board-cards">
+        ${cols[s.id].map(e=>`
+          <div class="board-card" style="border-left-color:${statusColor(e.status)}" onclick="openOverlay('${e.key}')">
+            <div class="board-card-key">${e.key}</div>
+            <div class="board-card-title">${e.title}</div>
+            <div class="board-card-footer">
+              <span class="board-card-team">${e.team}</span>
+              ${priorityBadge(e.priority)}
+              <span class="board-card-pts">${totalPts(e)} pts</span>
+            </div>
+          </div>`).join('') || `<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:12px">—</div>`}
+      </div>
+    </div>`).join('');
+}
+
+/* ════════════════════════════════════════════════════════
+   LIST VIEW
+   ════════════════════════════════════════════════════════ */
+function renderList() {
+  const epics = filteredEpics();
+  document.getElementById('list-body').innerHTML = epics.map(e=>{
+    const sc = statusColor(e.status);
+    return `<tr onclick="openOverlay('${e.key}')">
+      <td class="td-key">${e.key}</td>
+      <td class="td-title">${e.title}</td>
+      <td>${e.team}</td>
+      <td>${statusBadge(e.status)}</td>
+      <td>${priorityBadge(e.priority)}</td>
+      <td class="td-progress">${progressBar(e.progress,sc)}</td>
+      <td style="font-family:'Roboto Mono',monospace;font-size:11px">${fmtDate(e.start)}</td>
+      <td style="font-family:'Roboto Mono',monospace;font-size:11px">${fmtDate(e.end)}</td>
+      <td style="font-family:'Roboto Mono',monospace;font-size:11px;text-align:center">${e.stories.length}</td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="9"><div class="empty-msg">No epics match the current filters</div></td></tr>`;
+}
+
+/* ════════════════════════════════════════════════════════
+   OVERLAY
+   ════════════════════════════════════════════════════════ */
+function openOverlay(key) {
+  const epic = EPICS.find(e=>e.key===key);
+  if (!epic) return;
+  const sc = statusColor(epic.status);
+  document.getElementById('ov-key').textContent = epic.key;
+  document.getElementById('ov-title').textContent = epic.title;
+  document.getElementById('ov-meta').innerHTML = [
+    { label:'Team',     val: epic.team },
+    { label:'Status',   val: statusBadge(epic.status) },
+    { label:'Priority', val: priorityBadge(epic.priority) },
+    { label:'Start',    val: fmtDate(epic.start) },
+    { label:'Due',      val: fmtDate(epic.end) },
+    { label:'Assignee', val: epic.assignee },
+    { label:'Progress', val: `<span style="font-family:'Roboto Mono',monospace;font-weight:700;color:${sc}">${epic.progress}%</span>` },
+    { label:'Points',   val: `<span style="font-family:'Roboto Mono',monospace">${totalPts(epic)}</span>` },
+  ].map(m=>`<div class="overlay-meta-item">
+    <div class="overlay-meta-label">${m.label}</div>
+    <div class="overlay-meta-val">${m.val}</div>
+  </div>`).join('');
+
+  // Stories
+  const storiesByStatus = {};
+  STATUSES.forEach(s=>{ storiesByStatus[s.id]=epic.stories.filter(x=>x.status===s.id); });
+
+  let body = `<div>${progressBar(epic.progress, sc)}</div>`;
+
+  STATUSES.forEach(s=>{
+    const stories = storiesByStatus[s.id];
+    if (!stories.length) return;
+    body += `<div class="stories-heading">${s.label} (${stories.length})</div>`;
+    body += stories.map(st=>`
+      <div class="story-row" style="border-left-color:${statusColor(st.status)}">
+        <span class="story-key">${st.key}</span>
+        <span class="story-title">${st.title}</span>
+        ${priorityBadge(st.priority)}
+        <span class="story-assignee">${st.assignee}</span>
+        <span class="story-pts">${st.points}</span>
+      </div>`).join('');
+  });
+
+  document.getElementById('overlay-body').innerHTML = body;
+  document.getElementById('overlay').classList.add('visible');
+}
+
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('visible');
+}
+
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeOverlay(); });
+document.getElementById('overlay').addEventListener('click', e=>{
+  if (e.target===document.getElementById('overlay')) closeOverlay();
+});
+
+/* ════════════════════════════════════════════════════════
+   VIEW SWITCHING
+   ════════════════════════════════════════════════════════ */
+function setView(v) {
+  activeView = v;
+  document.querySelectorAll('.view-tab').forEach(t=>t.classList.toggle('active', t.textContent.trim().toLowerCase()===v));
+  document.getElementById('timeline-view').style.display = v==='timeline' ? 'flex' : 'none';
+  document.getElementById('board-view').style.display    = v==='board'    ? 'flex' : 'none';
+  document.getElementById('list-view').style.display     = v==='list'     ? 'block': 'none';
+  renderCurrentView();
+}
+
+function renderCurrentView() {
+  if (activeView==='timeline') renderTimeline();
+  else if (activeView==='board') renderBoard();
+  else renderList();
+}
+
+/* ════════════════════════════════════════════════════════
+   INIT
+   ════════════════════════════════════════════════════════ */
+function init() {
+  renderStats();
+  renderFilters();
+  renderTimeline();
+}
+
+window.addEventListener('DOMContentLoaded', init);
+window.addEventListener('resize', ()=>{ if(activeView==='timeline') renderTimeline(); });
+</script>
+</body>
+</html>
